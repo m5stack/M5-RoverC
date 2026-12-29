@@ -75,6 +75,12 @@ void M5_RoverC::setServoAngle(uint8_t pos, uint8_t angle) {
 
 /*! @brief Set the pulse of the servo. */
 void M5_RoverC::setServoPulse(uint8_t pos, uint16_t width) {
-    uint8_t reg = 0x20 + pos;
-    writeBytes(_addr, reg, (uint8_t *)&width, 1);
+    if (pos > 1) {
+        return;
+    }
+    // Each servo uses two consecutive registers, high byte first.
+    uint8_t reg = 0x20 + 2 * pos;
+    uint8_t data[] = {static_cast<uint8_t>(width >> 8),
+                      static_cast<uint8_t>(width)};
+    writeBytes(_addr, reg, data, sizeof(data));
 }
